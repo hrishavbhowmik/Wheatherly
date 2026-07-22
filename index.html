@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weatherly — Modern Dynamic Weather Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body class="theme-sunny">
+
+    <!-- Dynamic Background Layer -->
+    <div class="background-overlay"></div>
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="app-container">
+
+        <!-- Top Header & Search Navigation -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-logo-wrapper">
+                    <img src="https://cdn.weatherapi.com/weather/128x128/day/116.png" class="brand-icon-img" alt="Weatherly Logo">
+                </div>
+                <span class="brand-name">Weatherly</span>
+            </div>
+
+            <div class="search-area">
+                <div class="search-input-wrapper">
+                    <i data-feather="search" class="search-icon"></i>
+                    <input type="text" id="city-input" placeholder="Search city or location..." aria-label="Search city" autocomplete="off">
+                    <button id="clear-search-btn" class="icon-btn hidden" aria-label="Clear search"><i data-feather="x"></i></button>
+                    <div id="search-suggestions" class="suggestions-dropdown hidden"></div>
+                </div>
+
+                <button id="location-btn" class="glass-btn icon-btn" title="Use Current Location" aria-label="Use current location">
+                    <i data-feather="navigation"></i>
+                </button>
+
+                <div class="unit-toggle glass-pill">
+                    <button id="celsius-btn" class="unit-btn active" aria-label="Celsius">°C</button>
+                    <button id="fahrenheit-btn" class="unit-btn" aria-label="Fahrenheit">°F</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Global Error Banner -->
+        <div id="error-message" class="error-banner hidden" role="alert"></div>
+
+        <!-- Main Tab Content Views -->
+        <main class="content-wrapper">
+
+            <!-- 1. HOME VIEW -->
+            <section id="view-home" class="tab-view active">
+                
+                <!-- ⭐ Hero Weather Card -->
+                <div class="hero-weather-card glass-hero">
+                    <div class="hero-header">
+                        <div class="location-badge">
+                            <i data-feather="map-pin" class="pin-icon"></i>
+                            <span id="hero-location">Loading location...</span>
+                            <span id="hero-date" class="location-date">--</span>
+                        </div>
+                        <button id="hero-star-btn" class="glass-btn icon-btn favorite-btn" title="Save Location" aria-label="Save Location">
+                            <i data-feather="star"></i>
+                        </button>
+                    </div>
+
+                    <!-- Weather Personality Insight Badge with Dynamic Image -->
+                    <div class="personality-badge" id="personality-badge">
+                        <div class="personality-icon-wrapper" id="personality-icon-wrapper">
+                            <img id="personality-icon-img" class="personality-icon-img" src="https://cdn.weatherapi.com/weather/64x64/day/116.png" alt="Condition">
+                        </div>
+                        <span class="personality-text" id="personality-text">Fetching current weather insights...</span>
+                    </div>
+
+                    <div class="hero-main-content">
+                        <div class="weather-illustration-container" id="hero-illustration">
+                            <!-- Dynamic High-Res Animated Image Graphic injected by JS -->
+                            <div class="animated-weather-icon sun-glow">
+                                <img src="https://cdn.weatherapi.com/weather/128x128/day/116.png" class="hero-icon-img" alt="Weather condition">
+                            </div>
+                        </div>
+
+                        <div class="temperature-display">
+                            <div class="temp-number-wrapper">
+                                <span id="hero-temp" class="temp-val">--</span>
+                                <span class="temp-unit">°</span>
+                            </div>
+                            <div id="hero-condition" class="condition-text">Clear Sky</div>
+                            <div class="feels-like-tag">Feels like <span id="hero-feels">--</span>°</div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Mini Metrics with Feather Image Icons -->
+                    <div class="hero-quick-stats">
+                        <div class="stat-mini-card">
+                            <i data-feather="arrow-up" class="stat-icon-feather text-amber"></i>
+                            <div class="stat-info">
+                                <span class="stat-label">High</span>
+                                <span class="stat-val" id="hero-high">--°</span>
+                            </div>
+                        </div>
+                        <div class="stat-mini-card">
+                            <i data-feather="arrow-down" class="stat-icon-feather text-blue"></i>
+                            <div class="stat-info">
+                                <span class="stat-label">Low</span>
+                                <span class="stat-val" id="hero-low">--°</span>
+                            </div>
+                        </div>
+                        <div class="stat-mini-card">
+                            <i data-feather="droplet" class="stat-icon-feather text-teal"></i>
+                            <div class="stat-info">
+                                <span class="stat-label">Humidity</span>
+                                <span class="stat-val" id="hero-humidity">--%</span>
+                            </div>
+                        </div>
+                        <div class="stat-mini-card">
+                            <i data-feather="wind" class="stat-icon-feather text-cyan"></i>
+                            <div class="stat-info">
+                                <span class="stat-label">Wind</span>
+                                <span class="stat-val" id="hero-wind">-- km/h</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 🌤️ Interactive Hourly Forecast Timeline -->
+                <div class="section-container">
+                    <div class="section-header">
+                        <h2 class="section-title">Hourly Forecast</h2>
+                        <span class="section-subtitle">Tap an hour for details</span>
+                    </div>
+                    <div class="hourly-timeline-wrapper">
+                        <div class="hourly-container" id="hourly-container">
+                            <!-- Hourly cards dynamically injected here -->
+                        </div>
+                    </div>
+                    <!-- Inline Hourly Detail Modal/Card -->
+                    <div id="hourly-detail-panel" class="glass-card hourly-detail-card hidden">
+                        <button id="close-detail-btn" class="close-btn">&times;</button>
+                        <div class="detail-header">
+                            <span id="detail-time" class="detail-time">4:00 PM</span>
+                            <span id="detail-condition" class="detail-cond">Light Rain</span>
+                        </div>
+                        <div class="detail-grid">
+                            <div class="detail-item"><span class="lbl">Temp:</span> <span id="detail-temp" class="val">--</span></div>
+                            <div class="detail-item"><span class="lbl">Feels Like:</span> <span id="detail-feels" class="val">--</span></div>
+                            <div class="detail-item"><span class="lbl">Rain Chance:</span> <span id="detail-pop" class="val">--</span></div>
+                            <div class="detail-item"><span class="lbl">Humidity:</span> <span id="detail-humidity" class="val">--</span></div>
+                            <div class="detail-item"><span class="lbl">Wind:</span> <span id="detail-wind" class="val">--</span></div>
+                            <div class="detail-item"><span class="lbl">UV Index:</span> <span id="detail-uv" class="val">--</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 📊 Temperature & Weather Trend Graph -->
+                <div class="section-container">
+                    <div class="section-header">
+                        <h2 class="section-title">24-Hour Trend Graph</h2>
+                        <div class="graph-tab-group glass-pill">
+                            <button class="graph-tab-btn active" data-graph="temp">Temp</button>
+                            <button class="graph-tab-btn" data-graph="rain">Rain %</button>
+                            <button class="graph-tab-btn" data-graph="wind">Wind</button>
+                            <button class="graph-tab-btn" data-graph="humidity">Humidity</button>
+                        </div>
+                    </div>
+                    <div class="graph-card glass-card">
+                        <div class="graph-svg-container" id="graph-container">
+                            <svg id="trend-svg" viewBox="0 0 800 220" preserveAspectRatio="none">
+                                <!-- Graph path and dots rendered dynamically by JS -->
+                            </svg>
+                            <div id="graph-tooltip" class="graph-tooltip hidden">
+                                <div id="tooltip-time" class="tooltip-time">12:00 PM</div>
+                                <div id="tooltip-val" class="tooltip-val">24°C</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secondary Detailed Metrics Cards -->
+                <div class="section-container">
+                    <h2 class="section-title">Weather Metrics</h2>
+                    <div class="metrics-grid">
+                        <div class="metric-card glass-card">
+                            <div class="metric-header">
+                                <i data-feather="sun"></i>
+                                <span>UV Index</span>
+                            </div>
+                            <div class="metric-val" id="metric-uv">--</div>
+                            <div class="metric-sub" id="metric-uv-text">Low</div>
+                        </div>
+                        <div class="metric-card glass-card">
+                            <div class="metric-header">
+                                <i data-feather="compass"></i>
+                                <span>Pressure</span>
+                            </div>
+                            <div class="metric-val" id="metric-pressure">-- hPa</div>
+                            <div class="metric-sub">Normal</div>
+                        </div>
+                        <div class="metric-card glass-card">
+                            <div class="metric-header">
+                                <i data-feather="eye"></i>
+                                <span>Visibility</span>
+                            </div>
+                            <div class="metric-val" id="metric-visibility">-- km</div>
+                            <div class="metric-sub">Clear view</div>
+                        </div>
+                        <div class="metric-card glass-card">
+                            <div class="metric-header">
+                                <i data-feather="sunrise"></i>
+                                <span>Sunrise / Sunset</span>
+                            </div>
+                            <div class="sun-times-container">
+                                <div><i data-feather="sunrise" class="sun-icon-feather"></i> <span id="metric-sunrise">--</span></div>
+                                <div><i data-feather="sunset" class="sun-icon-feather"></i> <span id="metric-sunset">--</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Searches Module -->
+                <div class="section-container">
+                    <h2 class="section-title">Recent Searches</h2>
+                    <div class="recent-container" id="recent-container">
+                        <p id="no-recent-msg" class="empty-msg">No recent searches yet.</p>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- 2. TRENDS & 5-DAY FORECAST VIEW -->
+            <section id="view-forecast" class="tab-view">
+                <div class="section-header">
+                    <h2 class="section-title">5-Day Detailed Forecast</h2>
+                </div>
+                <div class="daily-container" id="daily-container">
+                    <!-- Daily forecast items dynamically populated -->
+                </div>
+            </section>
+
+            <!-- 3. WEATHER MAP VIEW -->
+            <section id="view-map" class="tab-view">
+                <div class="section-header">
+                    <h2 class="section-title">Interactive Weather Map</h2>
+                    <div class="map-layer-selector glass-pill">
+                        <button class="map-layer-btn active" data-layer="radar"><i data-feather="activity"></i> Radar</button>
+                        <button class="map-layer-btn" data-layer="temp"><i data-feather="thermometer"></i> Temp</button>
+                        <button class="map-layer-btn" data-layer="wind"><i data-feather="wind"></i> Wind</button>
+                        <button class="map-layer-btn" data-layer="clouds"><i data-feather="cloud"></i> Clouds</button>
+                    </div>
+                </div>
+
+                <div class="map-card glass-card">
+                    <div class="map-canvas-wrapper">
+                        <canvas id="weather-map-canvas"></canvas>
+                        <div class="map-pin-overlay" id="map-pin-overlay">
+                            <div class="pin-pulse"></div>
+                            <div class="pin-tooltip" id="map-pin-label">Udaipur • 17°C</div>
+                        </div>
+                        <div class="map-legend" id="map-legend">
+                            <span class="legend-title">Precipitation Intensity</span>
+                            <div class="legend-bar radar-bar"></div>
+                            <div class="legend-labels">
+                                <span>Light</span>
+                                <span>Moderate</span>
+                                <span>Heavy</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. SAVED LOCATIONS VIEW -->
+            <section id="view-saved" class="tab-view">
+                <div class="section-header">
+                    <h2 class="section-title">Saved Locations</h2>
+                    <span class="section-subtitle">Manage your favorite cities</span>
+                </div>
+                <div class="saved-grid" id="saved-grid">
+                    <!-- Saved location glass cards dynamically populated -->
+                    <div class="saved-card add-location-card glass-card" id="add-location-btn">
+                        <div class="add-icon">+</div>
+                        <span>Add Current Location</span>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- 🧭 Floating Bottom Navigation Bar -->
+        <nav class="floating-nav glass-pill">
+            <div class="nav-active-pill" id="nav-active-pill"></div>
+            <button class="nav-tab-btn active" data-tab="home">
+                <i data-feather="home"></i>
+                <span>Home</span>
+            </button>
+
+            <button class="nav-tab-btn" data-tab="forecast">
+                <i data-feather="calendar"></i>
+                <span>Forecast</span>
+            </button>
+
+            <button class="nav-tab-btn" data-tab="map">
+                <i data-feather="map"></i>
+                <span>Map</span>
+            </button>
+
+            <button class="nav-tab-btn" data-tab="saved">
+                <i data-feather="bookmark"></i>
+                <span>Saved</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
